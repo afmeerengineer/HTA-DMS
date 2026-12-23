@@ -23,7 +23,7 @@
   .bottom-nav button.active { color: #0d6efd; font-weight: 700; }
   .bottom-nav i { font-size: 18px; }
   .bottom-nav .pending-dot { position: absolute; top: 4px; right: 25%; background: #dc3545; color: #fff; font-size: 9px; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; font-weight: 700; }
-  
+
   .filter-box { background: #fff; border-radius: 12px; padding: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
   .filter-box input, .filter-box select { font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; }
   .product-list { max-height: 55vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -46,7 +46,7 @@
   .qty-btn { width: 34px; height: 34px; border: 1px solid #94a3b8; background: #fff; color: #0f172a; font-weight: 800; font-size: 18px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0; }
   .qty-btn:active { background: #0d6efd; color: #fff; border-color: #0d6efd; }
   .qty-field { width: 55px; height: 34px; text-align: center; border: 1px solid #94a3b8; border-radius: 8px; font-weight: 800; font-size: 15px; color: #0f172a; padding: 0; background: #fff; }
-  
+
   .checkout-bar { position: fixed; bottom: 74px; left: 0; right: 0; padding: 10px 12px; background: #fff; border-top: 1px solid #e2e8f0; z-index: 1020; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   #cartBtn { height: 52px; font-weight: 700; font-size: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; padding: 0 18px; box-shadow: 0 6px 18px rgba(25,135,84,.25); }
 
@@ -66,7 +66,7 @@
   .form-label { font-weight: 700; font-size: 12px; color: #334155; margin-bottom: 4px; }
   .form-control, .form-select { border-radius: 8px; font-size: 14px; }
   .is-invalid { border-color: #dc3545 !important; background-color: #fff8f8; }
-  
+
   #toast { position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 24px; font-size: 12px; font-weight: 600; z-index: 3000; opacity: 0; pointer-events: none; transition: all .3s; max-width: 80vw; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.success { background: #16a34a; }
@@ -81,6 +81,11 @@
   /* LOGIN SCREEN STYLES */
   #loginScreen { position: fixed; inset: 0; background: #f1f5f9; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
   .login-box { background: #fff; padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+
+  .sku-picker-results { max-height: 190px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+  .sku-picker-row { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .sku-picker-row:last-child { border-bottom: 0; }
+  .sku-picker-row:hover, .sku-picker-row.selected { background: #e0f2fe; }
 </style>
 </head>
 <body>
@@ -103,7 +108,7 @@
     </div>
     <button id="btnLogin" class="btn btn-primary w-100 fw-bold" style="height:48px;">Login</button>
     <div id="loginError" class="text-danger small mt-2 text-center" style="display:none;"></div>
-    
+
     <div style="text-align:center; margin-top:20px; border-top:1px solid #e2e8f0; padding-top:15px;">
        <button class="btn btn-link text-muted btn-sm text-decoration-none" onclick="showServerSettings()">⚙️ Server Settings</button>
     </div>
@@ -169,11 +174,30 @@
 <section id="tab-history" class="p-2 hidden" style="padding-bottom: 100px !important;">
   <div class="cardx">
     <h6><i class="fa-solid fa-filter text-primary"></i>Filters</h6>
-    <div class="row g-2">
+    <div class="row g-2 mb-2">
       <div class="col-6"><label class="form-label">From</label><input type="date" id="hFrom" class="form-control form-control-sm"></div>
       <div class="col-6"><label class="form-label">To</label><input type="date" id="hTo" class="form-control form-control-sm"></div>
     </div>
-    <button class="btn btn-primary btn-sm w-100 mt-2 fw-bold" id="btnLoadHistory"><i class="fa-solid fa-rotate"></i> Load Orders</button>
+    <div class="row g-2 mb-2">
+      <div class="col-6">
+        <label class="form-label">Route</label>
+        <select id="hRoute" class="form-select form-select-sm"><option value="">All Routes</option></select>
+      </div>
+      <div class="col-6">
+        <label class="form-label">Customer</label>
+        <input type="text" id="hCustomer" class="form-control form-control-sm" placeholder="Name / Code">
+      </div>
+    </div>
+    <div class="row g-2">
+      <div class="col-12">
+        <label class="form-label">Product (SKU / Name)</label>
+        <input type="text" id="hProduct" class="form-control form-control-sm" placeholder="Search SKU or product name...">
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-2">
+      <button class="btn btn-primary btn-sm flex-fill fw-bold" id="btnLoadHistory"><i class="fa-solid fa-rotate"></i> Load Orders</button>
+      <button class="btn btn-outline-secondary btn-sm fw-bold" id="btnClearHistoryFilters"><i class="fa-solid fa-eraser"></i> Clear</button>
+    </div>
   </div>
   <div id="historyList"></div>
 </section>
@@ -201,7 +225,7 @@
   </div>
 </section>
 
-<!-- MODALS (Cart, Edit, Customer, Success) -->
+<!-- MODALS (Cart, Edit, Add SKU to Edit, Customer, Success) -->
 <div class="modal fade" id="reviewModal" tabindex="-1" data-bs-backdrop="static">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
@@ -224,8 +248,14 @@
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content">
       <div class="modal-header">
-        <div><h6 class="modal-title">Edit Order</h6><small class="text-primary text-mono" id="editOrderId"></small></div>
-        <button class="btn-close" data-bs-dismiss="modal"></button>
+        <div>
+          <h6 class="modal-title">Edit Order</h6>
+          <small class="text-primary text-mono" id="editOrderId"></small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-primary fw-bold" id="btnOpenAddEditSku"><i class="fa-solid fa-plus"></i> Add SKU</button>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
       </div>
       <div class="modal-body" id="editBody"></div>
       <div class="modal-footer flex-column">
@@ -236,6 +266,49 @@
           <button class="btn btn-outline-danger flex-fill" id="btnDeleteOrder"><i class="fa-solid fa-trash"></i></button>
           <button class="btn btn-success flex-fill fw-bold" id="btnUpdateOrder"><i class="fa-solid fa-floppy-disk me-2"></i>Update Order</button>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="addEditSkuModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="fa-solid fa-boxes-stacked text-primary me-2"></i>Add SKU to Order</h6>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label">Search Product / SKU</label>
+        <input type="text" id="addEditSkuSearch" class="form-control form-control-sm mb-2" placeholder="Type SKU code or product name...">
+        <div id="addEditSkuResults" class="sku-picker-results mb-2"></div>
+        <div id="addEditSkuSelectedInfo" class="small text-primary fw-bold mb-2">No SKU selected</div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label">Cartons (CS)</label>
+            <input type="number" id="aes_cs" class="form-control form-control-sm" value="0" min="0" oninput="recalcAddEditSkuFromNet()">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Pieces (PC)</label>
+            <input type="number" id="aes_pc" class="form-control form-control-sm" value="0" min="0" oninput="recalcAddEditSkuFromNet()">
+          </div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6">
+            <label class="form-label">Net Rate / CS (Rs.)</label>
+            <input type="number" step="0.01" id="aes_net_rate_cs" class="form-control form-control-sm" value="0.00" oninput="recalcAddEditSkuFromNet()">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Scheme Disc (Rs.)</label>
+            <input type="number" step="0.01" id="aes_scheme" class="form-control form-control-sm" value="0.00" oninput="recalcAddEditSkuFromScheme()">
+          </div>
+        </div>
+        <div id="aes_warn" class="small text-danger mt-2" style="display:none;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary btn-sm fw-bold" id="btnConfirmAddEditSku">Add to Order</button>
       </div>
     </div>
   </div>
@@ -306,6 +379,9 @@ let allRoutes = [], allCustomers = [], allProducts = [];
 let filteredProducts = [];
 let orderCart = {}, activeItem = null, currentChannel = '';
 let editCart = {}, editMeta = null;
+let editFixedNetRateCs = {}; // SKU -> fixed Net Rate / CS during edit session
+let selectedNewEditProduct = null;
+let historyCacheRows = [];
 let isSyncing = false;
 let lastSavedPayload = null;
 
@@ -338,7 +414,6 @@ document.addEventListener('DOMContentLoaded', () => {
   TOKEN = LS.get('hta_user_token', '');
   const USER_NAME = LS.get('hta_user_name', 'User');
 
-  // 1. Agar API config nahi hai, to settings tab kholo
   if (!API || !KEY) {
     showTab('settings');
     document.getElementById('setUrl').value = API;
@@ -349,7 +424,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // 2. Agar config hai par login nahi hai
   if (!TOKEN) {
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('mainNav').classList.add('hidden');
@@ -359,12 +433,11 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // 3. Logged In
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('mainNav').classList.remove('hidden');
   document.getElementById('userBadge').classList.remove('hidden');
   document.getElementById('userName').textContent = USER_NAME;
-  
+
   document.getElementById('setUrl').value = API;
   document.getElementById('setKey').value = KEY;
   document.getElementById('hFrom').value = todayStr(-30);
@@ -403,7 +476,7 @@ async function doLogin() {
     if (res.success) {
       LS.set('hta_user_token', res.data.token);
       LS.set('hta_user_name', res.data.name);
-      location.reload(); 
+      location.reload();
     } else {
       err.style.display='block'; err.textContent = res.data.message;
       btn.disabled = false; btn.textContent = 'Login';
@@ -418,7 +491,7 @@ window.logout = function() {
   if (!confirm('Kya aap logout karna chahte hain?')) return;
   LS.del('hta_user_token');
   LS.del('hta_user_name');
-  LS.del('hta_customers'); // Clear customer cache so next user gets fresh data
+  LS.del('hta_customers');
   location.reload();
 };
 
@@ -451,7 +524,7 @@ async function apiGet(endpoint, params = {}){
   url.searchParams.set('endpoint', endpoint);
   url.searchParams.set('api_key', KEY);
   url.searchParams.set('user_token', TOKEN);
-  Object.entries(params).forEach(([k,v]) => url.searchParams.set(k, v));
+  Object.entries(params).forEach(([k,v]) => { if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v); });
   const r = await fetch(url.toString());
   return r.json();
 }
@@ -493,6 +566,7 @@ function loadCache(){
   allCustomers = LS.get('hta_customers', []);
   allProducts  = LS.get('hta_products', []);
   populateRoutes();
+  populateHistoryRoutes();
   populateAddCustRouteDropdown();
   populateFilterDropdowns();
   applyFilters();
@@ -511,6 +585,7 @@ async function refreshFromServer(){
       }
       LS.set('hta_routes', allRoutes); LS.set('hta_customers', allCustomers); LS.set('hta_products', allProducts);
       populateRoutes();
+      populateHistoryRoutes();
       populateAddCustRouteDropdown();
       populateFilterDropdowns();
       applyFilters();
@@ -527,13 +602,29 @@ function populateRoutes(){
     if (seen.has(r.route_name)) return; seen.add(r.route_name);
     sel.innerHTML += `<option value="${esc(r.route_name)}">${esc(r.route_name)}</option>`;
   });
-  // Fallback: If no routes returned, but customers exist, populate from customers
   if(allRoutes.length === 0 && allCustomers.length > 0) {
      allCustomers.forEach(c => {
         if (seen.has(c.route)) return; seen.add(c.route);
         sel.innerHTML += `<option value="${esc(c.route)}">${esc(c.route)}</option>`;
      });
   }
+}
+function populateHistoryRoutes(){
+  const sel = document.getElementById('hRoute');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">All Routes</option>';
+  const seen = new Set();
+  allRoutes.forEach(r => {
+    if (!r.route_name || seen.has(r.route_name)) return;
+    seen.add(r.route_name);
+    sel.innerHTML += `<option value="${esc(r.route_name)}">${esc(r.route_name)}</option>`;
+  });
+  allCustomers.forEach(c => {
+    if (!c.route || seen.has(c.route)) return;
+    seen.add(c.route);
+    sel.innerHTML += `<option value="${esc(c.route)}">${esc(c.route)}</option>`;
+  });
+  if (prev) sel.value = prev;
 }
 function populateAddCustRouteDropdown(){
   const sel = document.getElementById('nc_route');
@@ -607,12 +698,29 @@ function bindEvents(){
   document.getElementById('customerSelect').addEventListener('change', onCustomerChange);
   document.getElementById('cartBtn').addEventListener('click', openReview);
   document.getElementById('btnSaveOrder').addEventListener('click', saveOrder);
+
   document.getElementById('btnLoadHistory').addEventListener('click', loadHistory);
+  document.getElementById('btnClearHistoryFilters').addEventListener('click', () => {
+    document.getElementById('hFrom').value = todayStr(-30);
+    document.getElementById('hTo').value = todayStr(0);
+    document.getElementById('hRoute').value = '';
+    document.getElementById('hCustomer').value = '';
+    document.getElementById('hProduct').value = '';
+    loadHistory();
+  });
+  document.getElementById('hRoute').addEventListener('change', () => applyHistoryClientFilters());
+  document.getElementById('hCustomer').addEventListener('input', () => applyHistoryClientFilters());
+  document.getElementById('hProduct').addEventListener('input', () => applyHistoryClientFilters());
+
   document.getElementById('btnForceSync').addEventListener('click', () => autoSync(true));
   document.getElementById('btnSaveSettings').addEventListener('click', saveSettings);
   document.getElementById('btnUpdateOrder').addEventListener('click', updateOrder);
   document.getElementById('btnDeleteOrder').addEventListener('click', deleteOrder);
-  
+
+  document.getElementById('btnOpenAddEditSku').addEventListener('click', openAddEditSkuModal);
+  document.getElementById('addEditSkuSearch').addEventListener('input', renderAddEditSkuResults);
+  document.getElementById('btnConfirmAddEditSku').addEventListener('click', confirmAddEditSku);
+
   document.getElementById('btnAddCustomer').addEventListener('click', () => {
     document.getElementById('nc_code').value = '';
     document.getElementById('nc_name').value = '';
@@ -854,38 +962,61 @@ async function saveOrder(){
   new bootstrap.Modal(document.getElementById('successModal')).show();
 }
 
+function getEditItemNetRateCs(it) {
+  const upc = Math.max(1, parseInt(it.upc) || 1);
+  const totalPcs = (parseInt(it.cs) || 0) * upc + (parseInt(it.pc) || 0);
+  const gross = totalPcs * (parseFloat(it.rate) || 0);
+  const net = Math.max(0, gross - (parseFloat(it.scheme) || 0));
+  if (totalPcs > 0) return net / (totalPcs / upc);
+  return (parseFloat(it.rate) || 0) * upc;
+}
+
 window.openEdit = async function(orderId){
   const body = document.getElementById('editBody');
   body.innerHTML = '<div class="text-center py-4"><span class="loader"></span></div>';
   document.getElementById('editOrderId').textContent = orderId;
-  editCart = {}; editMeta = null;
+  editCart = {}; editMeta = null; editFixedNetRateCs = {};
   new bootstrap.Modal(document.getElementById('editModal')).show();
   try {
     const res = await apiGet('get_order', { order_id: orderId });
     if (!res.success){ body.innerHTML = '<div class="alert alert-danger">Failed</div>'; return; }
     editMeta = res.data;
-    res.data.items.forEach(it => { 
+    const cust = allCustomers.find(c => c.code === editMeta.customer_code);
+    if (cust && cust.channel) currentChannel = cust.channel;
+    res.data.items.forEach(it => {
       const pInfo = allProducts.find(p => p.sku === it.sku);
+      it.upc = Math.max(1, parseInt(it.upc || pInfo?.upc || 1));
+      it.rate = parseFloat(it.rate || pInfo?.rate || 0);
+      it.scheme = parseFloat(it.scheme || 0);
       it.scheme_limit = pInfo ? parseFloat(pInfo.scheme_limit || 0) : 0;
-      editCart[it.sku] = { ...it }; 
+      editCart[it.sku] = { ...it };
+      editFixedNetRateCs[it.sku] = getEditItemNetRateCs(it);
     });
     renderEditBody();
   } catch(e){ body.innerHTML = '<div class="alert alert-danger">Offline</div>'; }
 };
+
 function renderEditBody(){
   const body = document.getElementById('editBody');
   const items = Object.values(editCart);
-  if (!items.length){ body.innerHTML = '<div class="empty-state"><p>No items</p></div>'; updateEditTotal(); return; }
+  if (!items.length){ body.innerHTML = '<div class="empty-state"><p>No items. Click "+ Add SKU" to add items.</p></div>'; updateEditTotal(); return; }
   body.innerHTML = items.map(it => {
-    const totalPcs = (it.cs * it.upc) + it.pc;
-    const gross = totalPcs * it.rate;
-    const net = Math.max(0, gross - it.scheme);
-    const netRateCs = totalPcs > 0 ? (net / (totalPcs / it.upc)) : 0;
-    const maxLimit = it.scheme_limit * totalPcs;
+    const upc = Math.max(1, parseInt(it.upc) || 1);
+    const totalPcs = ((parseInt(it.cs) || 0) * upc) + (parseInt(it.pc) || 0);
+    const gross = totalPcs * (parseFloat(it.rate) || 0);
+    const fixedNetRateCs = (editFixedNetRateCs[it.sku] !== undefined) ? editFixedNetRateCs[it.sku] : getEditItemNetRateCs(it);
+    const net = totalPcs > 0 ? Math.max(0, fixedNetRateCs * (totalPcs / upc)) : 0;
+    it.scheme = Math.max(0, gross - net);
+    const maxLimit = (parseFloat(it.scheme_limit) || 0) * totalPcs;
+    const isExceeded = maxLimit > 0 && it.scheme > maxLimit + 0.01 && currentChannel !== 'Wholesale';
+
     return `
       <div class="edit-item mb-3" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
         <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <div><div style="font-weight:700; font-size:14px; color:#0f172a;">${esc(it.name)}</div><div style="font-size:11px; color:#64748b;">SKU: ${esc(it.sku)} · Rate: ${money(it.rate)}/PC</div></div>
+          <div>
+            <div style="font-weight:700; font-size:14px; color:#0f172a;">${esc(it.name)}</div>
+            <div style="font-size:11px; color:#64748b;">SKU: ${esc(it.sku)} · UPC: ${upc} · Rate: ${money(it.rate)}/PC · Net: <b>${money(net)}</b></div>
+          </div>
           <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removeEditItem('${esc(it.sku)}')"><i class="fa-solid fa-trash" style="font-size:11px"></i></button>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
@@ -893,63 +1024,234 @@ function renderEditBody(){
           <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:6px;"><label style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">PC</label><input type="number" style="border:0; width:100%; font-weight:700; font-size:14px;" value="${it.pc}" onchange="updEdit('${esc(it.sku)}','pc',this.value)"></div>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:6px;"><label style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">Net Rate / CS</label><input type="number" step="0.01" id="edit-net-${esc(it.sku)}" style="border:0; width:100%; font-weight:700; font-size:14px;" value="${netRateCs.toFixed(2)}" onchange="syncEditNetRate('${esc(it.sku)}', this.value)"></div>
-          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:6px;" id="edit-scheme-box-${esc(it.sku)}"><label style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">Scheme Disc</label><input type="number" step="0.01" id="edit-scheme-${esc(it.sku)}" style="border:0; width:100%; font-weight:700; font-size:14px;" value="${it.scheme}" onchange="syncEditScheme('${esc(it.sku)}', this.value)"></div>
+          <div style="background:#fff; border:1px solid #cbd5e1; border-radius:6px; padding:6px;"><label style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">Net Rate / CS (Fixed on Qty)</label><input type="number" step="0.01" id="edit-net-${esc(it.sku)}" style="border:0; width:100%; font-weight:700; font-size:14px;" value="${fixedNetRateCs.toFixed(2)}" onchange="syncEditNetRate('${esc(it.sku)}', this.value)"></div>
+          <div style="background:#fff; border:1px solid ${isExceeded ? '#dc3545' : '#cbd5e1'}; border-radius:6px; padding:6px;" id="edit-scheme-box-${esc(it.sku)}"><label style="font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase;">Scheme Disc (Auto)</label><input type="number" step="0.01" id="edit-scheme-${esc(it.sku)}" class="${isExceeded ? 'is-invalid' : ''}" style="border:0; width:100%; font-weight:700; font-size:14px;" value="${it.scheme.toFixed(2)}" onchange="syncEditScheme('${esc(it.sku)}', this.value)"></div>
         </div>
-        ${it.scheme_limit > 0 ? `<div class="mt-1 text-danger" id="edit-warn-${esc(it.sku)}" style="display:none; font-size:11px; font-weight:bold;">Max allowed: ${money(maxLimit)}</div>` : ''}
+        ${maxLimit > 0 ? `<div class="mt-1 text-danger" id="edit-warn-${esc(it.sku)}" style="display:${isExceeded ? 'block' : 'none'}; font-size:11px; font-weight:bold;"><i class="fa-solid fa-triangle-exclamation"></i> Limit exceeded! Max allowed: ${money(maxLimit)}</div>` : ''}
       </div>`;
   }).join('');
   updateEditTotal();
 }
-window.updEdit = function(sku, field, val){ if (!editCart[sku]) return; editCart[sku][field] = Math.max(0, parseInt(val) || 0); renderEditBody(); };
-window.removeEditItem = function(sku){ if (!confirm('Remove?')) return; delete editCart[sku]; renderEditBody(); };
+
+window.updEdit = function(sku, field, val){
+  const it = editCart[sku];
+  if (!it) return;
+  it[field] = Math.max(0, parseInt(val) || 0);
+  const upc = Math.max(1, parseInt(it.upc) || 1);
+  const totalPcs = ((parseInt(it.cs) || 0) * upc) + (parseInt(it.pc) || 0);
+  const gross = totalPcs * (parseFloat(it.rate) || 0);
+  const fixedNetRateCs = (editFixedNetRateCs[sku] !== undefined) ? editFixedNetRateCs[sku] : getEditItemNetRateCs(it);
+  editFixedNetRateCs[sku] = fixedNetRateCs;
+  const net = totalPcs > 0 ? Math.max(0, fixedNetRateCs * (totalPcs / upc)) : 0;
+  it.scheme = Math.max(0, gross - net);
+  renderEditBody();
+};
+
+window.removeEditItem = function(sku){
+  if (!confirm('Remove?')) return;
+  delete editCart[sku];
+  delete editFixedNetRateCs[sku];
+  renderEditBody();
+};
+
 window.syncEditNetRate = function(sku, val) {
-  const it = editCart[sku]; if (!it) return;
-  const totalPcs = (it.cs * it.upc) + it.pc; const tpCs = it.rate * it.upc; const netRateCs = parseFloat(val) || 0;
-  if (totalPcs > 0) { it.scheme = Math.max(0, (totalPcs / it.upc) * (tpCs - netRateCs)); }
+  const it = editCart[sku];
+  if (!it) return;
+  const upc = Math.max(1, parseInt(it.upc) || 1);
+  const netRateCs = Math.max(0, parseFloat(val) || 0);
+  editFixedNetRateCs[sku] = netRateCs;
+  const totalPcs = ((parseInt(it.cs) || 0) * upc) + (parseInt(it.pc) || 0);
+  const gross = totalPcs * (parseFloat(it.rate) || 0);
+  const net = totalPcs > 0 ? Math.max(0, netRateCs * (totalPcs / upc)) : 0;
+  it.scheme = Math.max(0, gross - net);
   renderEditBody();
 };
+
 window.syncEditScheme = function(sku, val) {
-  const it = editCart[sku]; if (!it) return;
-  it.scheme = parseFloat(val) || 0;
-  const totalPcs = (it.cs * it.upc) + it.pc;
-  const maxAllowed = totalPcs * (it.scheme_limit || 0);
-  const warn = document.getElementById(`edit-warn-${sku}`); const schemeInput = document.getElementById(`edit-scheme-${sku}`);
-  if (maxAllowed > 0 && it.scheme > maxAllowed + 0.01 && currentChannel !== 'Wholesale') {
-    if (schemeInput) schemeInput.classList.add('is-invalid');
-    if (warn) { warn.style.display = 'block'; warn.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Limit exceeded! Max allowed: ${money(maxAllowed)}`; }
-  } else {
-    if (schemeInput) schemeInput.classList.remove('is-invalid');
-    if (warn) warn.style.display = 'none';
-  }
+  const it = editCart[sku];
+  if (!it) return;
+  const upc = Math.max(1, parseInt(it.upc) || 1);
+  it.scheme = Math.max(0, parseFloat(val) || 0);
+  const totalPcs = ((parseInt(it.cs) || 0) * upc) + (parseInt(it.pc) || 0);
+  const gross = totalPcs * (parseFloat(it.rate) || 0);
+  const net = Math.max(0, gross - it.scheme);
+  editFixedNetRateCs[sku] = totalPcs > 0 ? (net / (totalPcs / upc)) : ((parseFloat(it.rate) || 0) * upc);
   renderEditBody();
 };
+
 function updateEditTotal(){
-  let total = 0; Object.values(editCart).forEach(it => { total += Math.max(0, ((it.cs * it.upc) + it.pc) * it.rate - it.scheme); });
+  let total = 0;
+  Object.values(editCart).forEach(it => {
+    const upc = Math.max(1, parseInt(it.upc) || 1);
+    const totalPcs = ((parseInt(it.cs) || 0) * upc) + (parseInt(it.pc) || 0);
+    const gross = totalPcs * (parseFloat(it.rate) || 0);
+    const fixedNetRateCs = (editFixedNetRateCs[it.sku] !== undefined) ? editFixedNetRateCs[it.sku] : getEditItemNetRateCs(it);
+    const net = totalPcs > 0 ? Math.max(0, fixedNetRateCs * (totalPcs / upc)) : 0;
+    it.scheme = Math.max(0, gross - net);
+    total += net;
+  });
   document.getElementById('editTotal').textContent = money(total);
 }
+
+// ADD SKU IN EDIT ORDER MODAL
+function openAddEditSkuModal() {
+  selectedNewEditProduct = null;
+  document.getElementById('addEditSkuSearch').value = '';
+  document.getElementById('addEditSkuSelectedInfo').textContent = 'No SKU selected';
+  document.getElementById('aes_cs').value = 1;
+  document.getElementById('aes_pc').value = 0;
+  document.getElementById('aes_net_rate_cs').value = '0.00';
+  document.getElementById('aes_scheme').value = '0.00';
+  document.getElementById('aes_warn').style.display = 'none';
+  renderAddEditSkuResults();
+  new bootstrap.Modal(document.getElementById('addEditSkuModal')).show();
+}
+
+function renderAddEditSkuResults() {
+  const q = (document.getElementById('addEditSkuSearch').value || '').toLowerCase().trim();
+  const box = document.getElementById('addEditSkuResults');
+  const matches = allProducts.filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.sku||'').toLowerCase().includes(q)).slice(0, 30);
+  if (!matches.length) {
+    box.innerHTML = '<div class="p-2 text-muted small text-center">No matching SKU</div>';
+    return;
+  }
+  box.innerHTML = matches.map(p => {
+    const sel = selectedNewEditProduct && selectedNewEditProduct.sku === p.sku ? 'selected' : '';
+    return `
+      <div class="sku-picker-row ${sel}" onclick="pickAddEditSku('${esc(p.sku)}')">
+        <div>
+          <div style="font-weight:700;font-size:12px;">${esc(p.name)}</div>
+          <div style="font-size:10px;color:#64748b;">SKU: ${esc(p.sku)} · UPC: ${p.upc} · TP: Rs. ${p.rate}</div>
+        </div>
+        <span class="badge bg-primary">${moneyShort(p.rate)}</span>
+      </div>`;
+  }).join('');
+}
+
+window.pickAddEditSku = function(sku) {
+  const p = allProducts.find(x => x.sku === sku);
+  if (!p) return;
+  selectedNewEditProduct = p;
+  const tpCs = (parseFloat(p.rate) || 0) * (parseInt(p.upc) || 1);
+  document.getElementById('addEditSkuSelectedInfo').textContent = `Selected: ${p.name} (${p.sku}) — TP/CS: ${money(tpCs)}`;
+  document.getElementById('aes_net_rate_cs').value = tpCs.toFixed(2);
+  document.getElementById('aes_scheme').value = '0.00';
+  renderAddEditSkuResults();
+  recalcAddEditSkuFromNet();
+};
+
+window.recalcAddEditSkuFromNet = function() {
+  if (!selectedNewEditProduct) return;
+  const p = selectedNewEditProduct;
+  const upc = Math.max(1, parseInt(p.upc) || 1);
+  const cs = Math.max(0, parseInt(document.getElementById('aes_cs').value) || 0);
+  const pc = Math.max(0, parseInt(document.getElementById('aes_pc').value) || 0);
+  const totalPcs = (cs * upc) + pc;
+  const gross = totalPcs * (parseFloat(p.rate) || 0);
+  const netRateCs = Math.max(0, parseFloat(document.getElementById('aes_net_rate_cs').value) || 0);
+  const net = totalPcs > 0 ? Math.max(0, netRateCs * (totalPcs / upc)) : 0;
+  const scheme = Math.max(0, gross - net);
+  document.getElementById('aes_scheme').value = scheme.toFixed(2);
+  validateAddEditSkuLimit(totalPcs, scheme);
+};
+
+window.recalcAddEditSkuFromScheme = function() {
+  if (!selectedNewEditProduct) return;
+  const p = selectedNewEditProduct;
+  const upc = Math.max(1, parseInt(p.upc) || 1);
+  const cs = Math.max(0, parseInt(document.getElementById('aes_cs').value) || 0);
+  const pc = Math.max(0, parseInt(document.getElementById('aes_pc').value) || 0);
+  const totalPcs = (cs * upc) + pc;
+  const gross = totalPcs * (parseFloat(p.rate) || 0);
+  const scheme = Math.max(0, parseFloat(document.getElementById('aes_scheme').value) || 0);
+  const net = Math.max(0, gross - scheme);
+  const netRateCs = totalPcs > 0 ? (net / (totalPcs / upc)) : ((parseFloat(p.rate) || 0) * upc);
+  document.getElementById('aes_net_rate_cs').value = netRateCs.toFixed(2);
+  validateAddEditSkuLimit(totalPcs, scheme);
+};
+
+function validateAddEditSkuLimit(totalPcs, scheme) {
+  const warn = document.getElementById('aes_warn');
+  if (!selectedNewEditProduct) { warn.style.display = 'none'; return false; }
+  const maxPc = parseFloat(selectedNewEditProduct.scheme_limit || 0);
+  if (maxPc <= 0 || currentChannel === 'Wholesale') { warn.style.display = 'none'; return true; }
+  const maxAllowed = totalPcs * maxPc;
+  if (scheme > maxAllowed + 0.01) {
+    warn.style.display = 'block';
+    warn.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Scheme limit exceeded! Max allowed: ${money(maxAllowed)}`;
+    return false;
+  }
+  warn.style.display = 'none';
+  return true;
+}
+
+function confirmAddEditSku() {
+  if (!selectedNewEditProduct) { toast('Pehle SKU select karein', 'error'); return; }
+  const p = selectedNewEditProduct;
+  const upc = Math.max(1, parseInt(p.upc) || 1);
+  const cs = Math.max(0, parseInt(document.getElementById('aes_cs').value) || 0);
+  const pc = Math.max(0, parseInt(document.getElementById('aes_pc').value) || 0);
+  const totalPcs = (cs * upc) + pc;
+  if (totalPcs <= 0) { toast('CS ya PC qty enter karein', 'error'); return; }
+  const netRateCs = Math.max(0, parseFloat(document.getElementById('aes_net_rate_cs').value) || 0);
+  const gross = totalPcs * (parseFloat(p.rate) || 0);
+  const net = Math.max(0, netRateCs * (totalPcs / upc));
+  const scheme = Math.max(0, gross - net);
+  if (!validateAddEditSkuLimit(totalPcs, scheme)) { toast('Scheme limit exceeded!', 'error'); return; }
+
+  if (editCart[p.sku]) {
+    editCart[p.sku].cs = (parseInt(editCart[p.sku].cs) || 0) + cs;
+    editCart[p.sku].pc = (parseInt(editCart[p.sku].pc) || 0) + pc;
+    editFixedNetRateCs[p.sku] = netRateCs;
+  } else {
+    editCart[p.sku] = {
+      sku: p.sku,
+      name: p.name,
+      cs: cs,
+      pc: pc,
+      upc: upc,
+      rate: parseFloat(p.rate) || 0,
+      scheme: scheme,
+      scheme_limit: parseFloat(p.scheme_limit || 0)
+    };
+    editFixedNetRateCs[p.sku] = netRateCs;
+  }
+  renderEditBody();
+  bootstrap.Modal.getInstance(document.getElementById('addEditSkuModal'))?.hide();
+  toast('SKU added to order ✓', 'success', 1200);
+}
+
 async function updateOrder(){
   if (!editMeta) return;
-  const items = Object.values(editCart).filter(i => i.cs > 0 || i.pc > 0);
+  const items = Object.values(editCart).filter(i => (parseInt(i.cs) || 0) > 0 || (parseInt(i.pc) || 0) > 0);
   if (!items.length){ if (!confirm('No items. Delete order?')) return; return deleteOrder(); }
   for (let it of items) {
-    const totalPcs = (it.cs * it.upc) + it.pc; const maxAllowed = totalPcs * (it.scheme_limit || 0);
+    const upc = Math.max(1, parseInt(it.upc) || 1);
+    const totalPcs = ((parseInt(it.cs) || 0) * upc) + (parseInt(it.pc) || 0);
+    const gross = totalPcs * (parseFloat(it.rate) || 0);
+    const fixedNetRateCs = (editFixedNetRateCs[it.sku] !== undefined) ? editFixedNetRateCs[it.sku] : getEditItemNetRateCs(it);
+    const net = totalPcs > 0 ? Math.max(0, fixedNetRateCs * (totalPcs / upc)) : 0;
+    it.scheme = Math.max(0, gross - net);
+    const maxAllowed = totalPcs * (parseFloat(it.scheme_limit) || 0);
     if (maxAllowed > 0 && it.scheme > maxAllowed + 0.01 && currentChannel !== 'Wholesale') { toast(`Scheme limit exceeded for ${it.name}`, 'error'); return; }
   }
   const btn = document.getElementById('btnUpdateOrder'); btn.disabled = true; btn.innerHTML = '<span class="loader"></span>';
   try {
-    const res = await apiPost('update_order', { order_id: editMeta.order_id, items: items.map(i => ({ sku: i.sku, name: i.name, cs: i.cs, pc: i.pc, upc: i.upc, rate: i.rate, scheme: i.scheme })) });
-    if (res && res.success){ bootstrap.Modal.getInstance(document.getElementById('editModal')).hide(); toast('Order updated ✓', 'success'); loadHistory(); } 
+    const res = await apiPost('update_order', {
+      order_id: editMeta.order_id,
+      items: items.map(i => ({ sku: i.sku, name: i.name, cs: i.cs, pc: i.pc, upc: i.upc, rate: i.rate, scheme: i.scheme }))
+    });
+    if (res && res.success){ bootstrap.Modal.getInstance(document.getElementById('editModal')).hide(); toast('Order updated ✓', 'success'); loadHistory(); }
     else toast(res.data?.message || 'Failed', 'error');
   } catch(e){ toast('Network error', 'error'); }
-  btn.disabled = false; btn.innerHTML = 'Update Order';
+  btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk me-2"></i>Update Order';
 }
 async function deleteOrder(){
   if (!editMeta) return;
   if (!confirm('Delete order permanently?')) return;
   try {
     const res = await apiPost('delete_order', { order_id: editMeta.order_id });
-    if (res && res.success){ bootstrap.Modal.getInstance(document.getElementById('editModal')).hide(); toast('Deleted', 'success'); loadHistory(); } 
+    if (res && res.success){ bootstrap.Modal.getInstance(document.getElementById('editModal')).hide(); toast('Deleted', 'success'); loadHistory(); }
     else toast('Delete failed', 'error');
   } catch(e){ toast('Network error', 'error'); }
 }
@@ -963,7 +1265,7 @@ async function saveCustomer(){
   const phone = document.getElementById('nc_phone').value.trim();
   const channel = document.getElementById('nc_channel').value;
   if (!code || !name || !routeCode){ toast('Code, Name & Route zaroori', 'error'); return; }
-  
+
   const btn = document.getElementById('btnSaveCustomer'); btn.disabled = true; btn.innerHTML = '<span class="loader"></span>';
   try {
     const params = new URLSearchParams();
@@ -972,7 +1274,7 @@ async function saveCustomer(){
     params.append('route_name', routeName); params.append('route_code', routeCode);
     params.append('phone', phone); params.append('channel', channel);
     const res = await fetch(`${API.replace(/\/$/,'')}/wp-admin/admin-ajax.php`, { method:'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: params.toString() }).then(r => r.json());
-    if (res && res.success){ toast('Customer saved ✓', 'success'); bootstrap.Modal.getInstance(document.getElementById('addCustModal')).hide(); await refreshFromServer(); } 
+    if (res && res.success){ toast('Customer saved ✓', 'success'); bootstrap.Modal.getInstance(document.getElementById('addCustModal')).hide(); await refreshFromServer(); }
     else { toast(res.data?.message || 'Failed', 'error'); }
   } catch(e){ toast('Network error', 'error'); }
   btn.disabled = false; btn.textContent = 'Save Customer';
@@ -1007,17 +1309,58 @@ window.removePending = function(orderId){
   LS.set('hta_pending_orders', LS.get('hta_pending_orders', []).filter(o => o.order_id !== orderId));
   updatePendingUI(); renderPending(); toast('Removed');
 }
+
 async function loadHistory(){
-  const el = document.getElementById('historyList'); el.innerHTML = '<div class="text-center py-4"><span class="loader"></span> Loading...</div>';
+  const el = document.getElementById('historyList');
+  el.innerHTML = '<div class="text-center py-4"><span class="loader"></span> Loading...</div>';
+  const params = {
+    from: document.getElementById('hFrom').value,
+    to: document.getElementById('hTo').value,
+    route: document.getElementById('hRoute').value,
+    customer: document.getElementById('hCustomer').value.trim(),
+    product: document.getElementById('hProduct').value.trim(),
+    limit: 200
+  };
   try {
-    const res = await apiGet('get_orders', { from: document.getElementById('hFrom').value, to: document.getElementById('hTo').value, limit: 200 });
-    if (!res.success || !res.data.length){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>No orders</p></div>'; return; }
-    LS.set('hta_history_cache', res.data); renderHistory(res.data);
+    const res = await apiGet('get_orders', params);
+    if (!res.success){ el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>No orders</p></div>'; return; }
+    historyCacheRows = res.data || [];
+    LS.set('hta_history_cache', historyCacheRows);
+    applyHistoryClientFilters(false);
   } catch(e){
-    const cached = LS.get('hta_history_cache', []);
-    if (cached.length) renderHistory(cached, true); else el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-wifi"></i><p>Offline</p></div>';
+    historyCacheRows = LS.get('hta_history_cache', []);
+    if (historyCacheRows.length) applyHistoryClientFilters(true);
+    else el.innerHTML = '<div class="empty-state"><i class="fa-solid fa-wifi"></i><p>Offline</p></div>';
   }
 }
+
+function applyHistoryClientFilters(offline=false){
+  const routeQ = (document.getElementById('hRoute').value || '').toLowerCase().trim();
+  const custQ  = (document.getElementById('hCustomer').value || '').toLowerCase().trim();
+  const prodQ  = (document.getElementById('hProduct').value || '').toLowerCase().trim();
+
+  const filtered = (historyCacheRows || []).filter(o => {
+    if (routeQ && (o.route_name || '').toLowerCase() !== routeQ) return false;
+    if (custQ) {
+      const cMatch = (o.customer_name || '').toLowerCase().includes(custQ) || (o.customer_code || '').toLowerCase().includes(custQ);
+      if (!cMatch) return false;
+    }
+    if (prodQ) {
+      const skusText = Array.isArray(o.items_summary)
+        ? o.items_summary.map(it => `${it.sku || ''} ${it.name || ''}`).join(' ').toLowerCase()
+        : `${o.skus || ''} ${o.products || ''}`.toLowerCase();
+      if (!skusText.includes(prodQ)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length){
+    document.getElementById('historyList').innerHTML = '<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>No orders match filters</p></div>';
+    return;
+  }
+  renderHistory(filtered, offline);
+}
+
 function renderHistory(rows, offline=false){
   const el = document.getElementById('historyList');
   let html = offline ? '<div class="alert alert-warning small py-1 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Cached data</div>' : '';
@@ -1071,3 +1414,4 @@ window.triggerCSVDownload = function(){
 </script>
 </body>
 </html>
+```[cite: 2]
